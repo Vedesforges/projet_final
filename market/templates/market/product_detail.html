@@ -1,0 +1,171 @@
+{% extends 'market/base.html' %}
+
+{% block title %}{{ product.title }} — The Market{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}" class="text-decoration-none">Produits</a></li>
+            {% if product.category %}
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}?category={{ product.category.slug }}" class="text-decoration-none">{{ product.category.name }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ product.title|truncatechars:30 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- IMAGE -->
+        <div class="col-lg-7">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="img-product-detail" alt="{{ product.title }}">
+            {% else %}
+                <div style="background: linear-gradient(135deg, #f0f0f0, #e0e0e0); height: 400px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 5rem; color: #ccc;">
+                    <i class="bi bi-image"></i>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- DETAILS -->
+        <div class="col-lg-5">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="d-flex gap-2">
+                    <span class="badge condition-badge 
+                        {% if product.condition == 'new' %}bg-success
+                        {% elif product.condition == 'like_new' %}bg-primary
+                        {% elif product.condition == 'good' %}bg-info text-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ product.get_condition_display }}
+                    </span>
+                    {% if product.category %}
+                    <span class="badge bg-light text-dark condition-badge">{{ product.category.name }}</span>
+                    {% endif %}
+                </div>
+                {% if not product.is_available %}
+                <span class="badge bg-danger">Vendu</span>
+                {% endif %}
+            </div>
+
+            <h1 class="fw-bold mb-3" style="font-size: 1.6rem;">{{ product.title }}</h1>
+
+            <div class="mb-4" style="font-size: 2rem; font-family: 'Syne', sans-serif; font-weight: 800; color: var(--primary);">
+                {{ product.price|floatformat:2 }} <span style="font-size: 1rem; font-weight: 400; color: #999;">HTG</span>
+            </div>
+
+            <div class="d-flex gap-3 mb-4 flex-wrap" style="font-size: 0.85rem; color: #666;">
+                {% if product.location %}
+                <span><i class="bi bi-geo-alt me-1" style="color: var(--primary);"></i>{{ product.location }}</span>
+                {% endif %}
+                <span><i class="bi bi-eye me-1" style="color: var(--primary);"></i>{{ product.views_count }} vue{{ product.views_count|pluralize }}</span>
+                <span><i class="bi bi-clock me-1" style="color: var(--primary);"></i>{{ product.created_at|timesince }} ago</span>
+            </div>
+
+            <!-- ACTIONS -->
+            {% if user == product.seller %}
+            <div class="d-flex gap-2 mb-4">
+                <a href="{% url 'product_update' product.pk %}" class="btn btn-primary-market flex-fill">
+                    <i class="bi bi-pencil me-2"></i>Modifier
+                </a>
+                <a href="{% url 'product_delete' product.pk %}" class="btn btn-outline-danger flex-fill">
+                    <i class="bi bi-trash me-2"></i>Supprimer
+                </a>
+            </div>
+            {% elif user.is_authenticated %}
+            <div class="d-flex gap-2 mb-4">
+                <form method="post" action="{% url 'toggle_favorite' product.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if is_favorite %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+                        <i class="bi bi-heart{% if is_favorite %}-fill{% endif %} me-1"></i>
+                        {% if is_favorite %}Sauvegardé{% else %}Sauvegarder{% endif %}
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- SELLER -->
+            <div class="seller-card p-3 mb-4" style="border-radius: 16px; background: #f8f9fa;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-circle" style="width: 50px; height: 50px; font-size: 1.1rem;">
+                        {{ product.seller.first_name.0|upper|default:product.seller.username.0|upper }}
+                    </div>
+                    <div>
+                        <div class="fw-bold">{{ product.seller.get_full_name|default:product.seller.username }}</div>
+                        <div class="text-muted small">
+                            <i class="bi bi-calendar me-1"></i>Membre depuis {{ product.seller.date_joined|date:"F Y" }}
+                        </div>
+                        <div class="text-muted small">
+                            <i class="bi bi-box-seam me-1"></i>{{ product.seller.products.count }} annonce{{ product.seller.products.count|pluralize }}
+                        </div>
+                    </div>
+                </div>
+                <a href="{% url 'seller_profile' product.seller.username %}" 
+                   class="btn btn-outline-market btn-sm mt-3 w-100">
+                    Voir le profil du vendeur
+                </a>
+            </div>
+
+            <!-- MESSAGE FORM -->
+            {% if user.is_authenticated and user != product.seller and product.is_available %}
+            <div class="p-3" style="background: linear-gradient(135deg, rgba(255,107,43,0.05), rgba(255,107,43,0.1)); border-radius: 16px; border: 1px solid rgba(255,107,43,0.2);">
+                <h6 class="fw-bold mb-3"><i class="bi bi-chat-dots me-2" style="color: var(--primary);"></i>Contacter le vendeur</h6>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ message_form.content }}
+                    <button type="submit" class="btn btn-primary-market mt-2 w-100">
+                        <i class="bi bi-send me-2"></i>Envoyer le message
+                    </button>
+                </form>
+            </div>
+            {% elif not user.is_authenticated %}
+            <div class="p-3 text-center" style="background: #f8f9fa; border-radius: 16px;">
+                <p class="text-muted mb-2">Connectez-vous pour contacter le vendeur</p>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary-market">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="row mt-5">
+        <div class="col-lg-7">
+            <h4 class="section-title mb-4">Description</h4>
+            <div class="p-4" style="background: #fff; border-radius: 16px; box-shadow: var(--card-shadow); white-space: pre-line; line-height: 1.8;">
+                {{ product.description }}
+            </div>
+        </div>
+    </div>
+
+    <!-- SIMILAR PRODUCTS -->
+    {% if similar_products %}
+    <div class="mt-5">
+        <h4 class="section-title mb-4">Produits similaires</h4>
+        <div class="row g-3">
+            {% for p in similar_products %}
+            <div class="col-sm-6 col-lg-3">
+                <div class="product-card h-100">
+                    {% if p.image %}
+                        <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.title }}" style="height: 160px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-placeholder" style="height: 160px; font-size: 2rem;">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h6 class="fw-bold small mb-1">
+                            <a href="{{ p.get_absolute_url }}" class="text-decoration-none text-dark stretched-link">
+                                {{ p.title|truncatechars:40 }}
+                            </a>
+                        </h6>
+                        <div class="product-price small">{{ p.price|floatformat:0 }} HTG</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

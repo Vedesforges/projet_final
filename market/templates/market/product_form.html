@@ -1,0 +1,141 @@
+{% extends 'market/base.html' %}
+
+{% block title %}{% if product %}Modifier l'annonce{% else %}Nouvelle annonce{% endif %} — The Market{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="fw-bold mb-1">
+            <i class="bi bi-{% if product %}pencil{% else %}plus-circle{% endif %} me-2"></i>
+            {% if product %}Modifier l'annonce{% else %}Publier une annonce{% endif %}
+        </h1>
+        <p class="text-white-50 mb-0">{% if product %}Mettez à jour les informations de votre annonce{% else %}Remplissez les informations de votre produit{% endif %}</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-4 p-lg-5">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-tag me-2" style="color: var(--primary);"></i>Titre de l'annonce *
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Category & Condition -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-grid me-2" style="color: var(--primary);"></i>Catégorie *
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger small mt-1">{{ form.category.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-stars me-2" style="color: var(--primary);"></i>État du produit *
+                                </label>
+                                {{ form.condition }}
+                                {% if form.condition.errors %}
+                                    <div class="text-danger small mt-1">{{ form.condition.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Price & Location -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-cash-stack me-2" style="color: var(--primary);"></i>Prix (HTG) *
+                                </label>
+                                <div class="input-group">
+                                    {{ form.price }}
+                                    <span class="input-group-text">HTG</span>
+                                </div>
+                                {% if form.price.errors %}
+                                    <div class="text-danger small mt-1">{{ form.price.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-geo-alt me-2" style="color: var(--primary);"></i>Localisation
+                                </label>
+                                {{ form.location }}
+                                {% if form.location.errors %}
+                                    <div class="text-danger small mt-1">{{ form.location.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-text-paragraph me-2" style="color: var(--primary);"></i>Description *
+                            </label>
+                            {{ form.description }}
+                            <div class="text-muted small mt-1">Décrivez votre produit en détail : caractéristiques, défauts éventuels, raison de la vente...</div>
+                            {% if form.description.errors %}
+                                <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Image -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-image me-2" style="color: var(--primary);"></i>Photo du produit
+                            </label>
+                            {% if product and product.image %}
+                            <div class="mb-2">
+                                <img src="{{ product.image.url }}" style="height: 120px; border-radius: 10px; object-fit: cover;" alt="Image actuelle">
+                                <div class="text-muted small mt-1">Image actuelle — Téléchargez une nouvelle pour la remplacer</div>
+                            </div>
+                            {% endif %}
+                            {{ form.image }}
+                            <div class="text-muted small mt-1">Formats acceptés : JPG, PNG, WEBP — Max 10MB</div>
+                        </div>
+
+                        <!-- Available -->
+                        <div class="mb-4 p-3" style="background: #f8f9fa; border-radius: 12px;">
+                            <div class="form-check form-switch">
+                                {{ form.is_available }}
+                                <label class="form-check-label fw-semibold ms-2" for="{{ form.is_available.id_for_label }}">
+                                    Annonce active (visible par tous)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary-market flex-fill">
+                                <i class="bi bi-{% if product %}check-circle{% else %}plus-circle{% endif %} me-2"></i>
+                                {{ action }} l'annonce
+                            </button>
+                            {% if product %}
+                            <a href="{{ product.get_absolute_url }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Annuler
+                            </a>
+                            {% else %}
+                            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Annuler
+                            </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

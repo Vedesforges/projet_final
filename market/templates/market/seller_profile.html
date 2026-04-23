@@ -1,0 +1,72 @@
+{% extends 'market/base.html' %}
+
+{% block title %}{{ seller.get_full_name|default:seller.username }} — The Market{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex align-items-center gap-4">
+            <div class="avatar-circle" style="width: 80px; height: 80px; font-size: 2rem;">
+                {{ seller.first_name.0|upper|default:seller.username.0|upper }}
+            </div>
+            <div>
+                <h1 class="fw-bold mb-1">{{ seller.get_full_name|default:seller.username }}</h1>
+                <div class="text-white-50 d-flex gap-3 flex-wrap">
+                    <span><i class="bi bi-calendar me-1"></i>Membre depuis {{ seller.date_joined|date:"F Y" }}</span>
+                    <span><i class="bi bi-box-seam me-1"></i>{{ products.count }} annonce{{ products.count|pluralize }} active{{ products.count|pluralize }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <h4 class="section-title mb-4">Annonces de {{ seller.get_full_name|default:seller.username }}</h4>
+
+    {% if products %}
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-sm-6 col-lg-3">
+            <div class="product-card h-100">
+                <div style="overflow: hidden;">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.title }}">
+                    {% else %}
+                        <div class="card-img-placeholder">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <span class="badge condition-badge
+                        {% if product.condition == 'new' %}bg-success
+                        {% elif product.condition == 'like_new' %}bg-primary
+                        {% elif product.condition == 'good' %}bg-info text-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ product.get_condition_display }}
+                    </span>
+                    <h6 class="fw-bold mt-2 mb-1">
+                        <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark stretched-link">
+                            {{ product.title|truncatechars:40 }}
+                        </a>
+                    </h6>
+                    <div class="product-price">{{ product.price|floatformat:0 }} HTG</div>
+                    {% if product.location %}
+                    <div class="text-muted mt-1" style="font-size: 0.78rem;">
+                        <i class="bi bi-geo-alt me-1"></i>{{ product.location }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="text-muted mb-3"><i class="bi bi-box-seam" style="font-size: 4rem;"></i></div>
+        <h5 class="fw-bold">Aucune annonce active</h5>
+        <p class="text-muted">Ce vendeur n'a pas encore publié d'annonces.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

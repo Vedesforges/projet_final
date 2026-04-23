@@ -1,0 +1,122 @@
+{% extends 'market/base.html' %}
+
+{% block title %}Mes annonces — The Market{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1 class="fw-bold mb-1">Mes annonces</h1>
+            <p class="text-white-50 mb-0">{{ products.count }} annonce{{ products.count|pluralize }} publiée{{ products.count|pluralize }}</p>
+        </div>
+        <a href="{% url 'product_create' %}" class="btn btn-primary-market px-4">
+            <i class="bi bi-plus-circle me-2"></i>Nouvelle annonce
+        </a>
+    </div>
+</div>
+
+<div class="container py-5">
+    {% if products %}
+    <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background: #f8f9fa;">
+                    <tr>
+                        <th class="ps-4">Produit</th>
+                        <th>Prix</th>
+                        <th>Catégorie</th>
+                        <th>État</th>
+                        <th>Statut</th>
+                        <th>Vues</th>
+                        <th>Date</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 10px;" alt="">
+                                {% else %}
+                                    <div style="width: 50px; height: 50px; border-radius: 10px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #ccc;">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold small">
+                                        <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">
+                                            {{ product.title|truncatechars:35 }}
+                                        </a>
+                                    </div>
+                                    {% if product.location %}
+                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                        <i class="bi bi-geo-alt me-1"></i>{{ product.location }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-bold" style="color: var(--primary);">{{ product.price|floatformat:0 }} HTG</span>
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ product.category.name|default:"—" }}</span>
+                        </td>
+                        <td>
+                            <span class="badge condition-badge
+                                {% if product.condition == 'new' %}bg-success
+                                {% elif product.condition == 'like_new' %}bg-primary
+                                {% elif product.condition == 'good' %}bg-info text-dark
+                                {% else %}bg-secondary{% endif %}">
+                                {{ product.get_condition_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if product.is_available %}
+                                <span class="badge bg-success-subtle text-success" style="border-radius: 20px; padding: 5px 10px;">
+                                    <i class="bi bi-check-circle me-1"></i>Actif
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary" style="border-radius: 20px; padding: 5px 10px;">
+                                    <i class="bi bi-pause-circle me-1"></i>Inactif
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="text-muted small">
+                                <i class="bi bi-eye me-1"></i>{{ product.views_count }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ product.created_at|date:"d/m/Y" }}</span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a href="{% url 'product_update' product.pk %}" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'product_delete' product.pk %}" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="text-muted mb-3"><i class="bi bi-box-seam" style="font-size: 4rem;"></i></div>
+        <h4 class="fw-bold">Aucune annonce pour le moment</h4>
+        <p class="text-muted">Publiez votre première annonce et commencez à vendre dès aujourd'hui !</p>
+        <a href="{% url 'product_create' %}" class="btn btn-primary-market px-5 mt-2">
+            <i class="bi bi-plus-circle me-2"></i>Publier une annonce
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

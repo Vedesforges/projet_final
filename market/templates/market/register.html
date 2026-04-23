@@ -1,0 +1,98 @@
+{% extends 'market/base.html' %}
+
+{% block title %}Inscription — The Market{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="text-center mb-4">
+                <a href="{% url 'home' %}" class="text-decoration-none">
+                    <div style="font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--secondary);">
+                        The <span style="color: var(--primary);">Market</span>
+                    </div>
+                </a>
+                <p class="text-muted mt-1">Rejoignez notre communauté gratuitement</p>
+            </div>
+
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-4 p-lg-5">
+                    <h4 class="fw-bold mb-1">Créer un compte</h4>
+                    <p class="text-muted small mb-4">Remplissez le formulaire pour commencer à vendre et acheter.</p>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold small">Prénom *</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold small">Nom *</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Nom d'utilisateur *</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-at"></i></span>
+                                {{ form.username }}
+                            </div>
+                            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Email *</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                {{ form.email }}
+                            </div>
+                            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Mot de passe *</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                {{ form.password1 }}
+                            </div>
+                            {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small">Confirmer le mot de passe *</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                {{ form.password2 }}
+                            </div>
+                            {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors }}</div>{% endif %}
+                        </div>
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">
+                            <i class="bi bi-exclamation-circle me-2"></i>{{ form.non_field_errors|first }}
+                        </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-primary-market w-100 py-2">
+                            <i class="bi bi-person-check me-2"></i>Créer mon compte
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+                    <p class="text-center text-muted small mb-0">
+                        Déjà un compte ?
+                        <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 600;">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

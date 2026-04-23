@@ -1,0 +1,48 @@
+{% extends 'market/base.html' %}
+{% load static %}
+
+{% block title %}Confirmer la suppression - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Confirmation de Suppression
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">
+                        Êtes-vous sûr de vouloir supprimer ce produit ?
+                    </p>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Produit:</strong> {{ product.title }}<br>
+                        <strong>Vendeur:</strong> {{ product.seller.username }}<br>
+                        <strong>Prix:</strong> {{ product.price }} HTG<br>
+                        <strong>Catégorie:</strong> {{ product.category.name }}
+                    </div>
+
+                    <p class="text-muted">
+                         <small>Cette action est irréversible. Le produit et tous les messages associés seront supprimés.</small>
+                    </p>
+
+                    <div class="d-grid gap-2">
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="bi bi-trash"></i> Supprimer définitivement
+                            </button>
+                        </form>
+                        <a href="{% url 'admin_products' %}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
